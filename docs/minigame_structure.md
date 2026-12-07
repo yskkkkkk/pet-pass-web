@@ -38,6 +38,8 @@ public/game/
   minority/             소수결 게임 화면 (index, host, play, text.js 문구, minority.css)
   auction/              블라인드 경매: show.js(공개 순서·시각·문구, 순수 함수), art.js(손·봉투·칩), items-art.js(물건 그림 41개),
                         stage.js(경매장 그리기 — PC와 휴대폰 공용), host.js(PC), play.js(휴대폰), auction.css
+  redblue/              빨강 / 파랑: show.js(공개 순서·시각·문구, 순수 함수), stage.js(개표장 그리기 — PC와 휴대폰 공용),
+                        host.js(PC), play.js(휴대폰), redblue.css
 
 api/game.js             같이 하는 게임 공통 API — 방 만들기·참가·내보내기·진행자 설정·방 정보·상태 조회 입구
 lib/game/
@@ -50,6 +52,7 @@ lib/game/
   games/index.js        서버 모듈 연결 (games.js의 party 게임 ↔ 서버 모듈)
   games/minority/       소수결 규칙(rules.js), 문제(questions.js), 동작(index.js)
   games/auction/        블라인드 경매 규칙(rules.js), 물건(items.js), 동작(index.js)
+  games/redblue/        빨강 / 파랑 규칙(rules.js), 동작(index.js)
 
 supabase_game_schema.sql   게임 테이블. 여러 번 실행해도 안전 (바뀔 때마다 전체를 다시 실행)
 test/unit/              단위 테스트 (node --test)
@@ -122,7 +125,7 @@ PR마다 GitHub Actions(`.github/workflows/test.yml`)가 네 가지를 모두 �
   `Stryker disable all … restore all` 구간 제외는 함수 안쪽 끝에 두면 restore가 먹지 않아 파일 나머지가 통째로 빠진다. 한 줄 제외(`next-line`)를 쓴다.
 - 무작위가 들어가는 규칙은 무작위 함수를 인자로 바꿔 끼울 수 있게 해서, 테스트는 운에 맡기지 않고 모든 경우를 확인한다.
 
-## 휴대폰만으로 진행하기 (블라인드 경매)
+## 휴대폰만으로 진행하기 (블라인드 경매, 빨강 / 파랑)
 
 - 첫 화면에서 방장 닉네임을 넣고 "휴대폰으로 시작" → `create { settings: { screen: 'phone' }, nickname }`. 방장은 진행자 토큰과 참가자 토큰을 둘 다 받아 같이 논다
 - `screen` 설정은 `hidden: true`라 대기실에 칸이 없다. 휴대폰 화면은 이 값으로 "경매장 화면"(stage.js)과 "입찰칸만"(PC 방)을 고른다
