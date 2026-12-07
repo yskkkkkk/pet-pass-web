@@ -43,6 +43,20 @@
         { key: 'surprises', label: '돌발 물건 (미스터리 상자·저주 물건)', type: 'bool', default: true },
         { key: 'screen', label: '진행 화면', type: 'choice', options: [{ value: 'phone', label: '휴대폰만' }, { value: 'pc', label: 'PC 화면' }], default: 'pc', hidden: true }
       ]
+    },
+    {
+      id: 'redblue',
+      type: 'party',
+      name: '빨강 / 파랑',
+      tagline: '빨강은 확실한 1점, 파랑은 과반이 모여야 3점. 누가 끝까지 파랑을 누를까요?',
+      players: '3~15명',
+      path: '/game/redblue',
+      minPlayers: 3,
+      maxPlayers: 15,
+      settings: [
+        { key: 'rounds', label: '라운드 수', type: 'int', min: 5, max: 15, default: 10 },
+        { key: 'screen', label: '진행 화면', type: 'choice', options: [{ value: 'phone', label: '휴대폰만' }, { value: 'pc', label: 'PC 화면' }], default: 'pc', hidden: true }
+      ]
     }
   ];
 });

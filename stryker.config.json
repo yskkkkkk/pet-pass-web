@@ -11,6 +11,7 @@
     "public/game/shared/logic.js",
     "public/game/minority/text.js",
     "public/game/auction/show.js",
+    "public/game/redblue/show.js",
     "public/store-requests.js",
     "lib/pet-response.js",
     "scripts/sync-stores.js:217-226",
