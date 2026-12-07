@@ -115,7 +115,11 @@ test/e2e/               화면 테스트 (Playwright)
 | `npm run test:e2e` | 화면 테스트 — 테스트 서버(3100번, 메모리 저장소)를 띄우고 진행자·참가자 화면을 자동 조작. 브라우저 위치를 바꿔야 하면 `PLAYWRIGHT_CHROMIUM_PATH` |
 | `npm run test:mutation` | 뮤테이션 테스트(Stryker) — 코드를 조금씩 망가뜨려 단위 테스트가 잡는지 확인. **95% 미만이면 실패**. 보고서는 `reports/mutation/index.html` |
 
-PR마다 GitHub Actions(`.github/workflows/test.yml`)가 네 가지를 모두 돌린다.
+PR마다 GitHub Actions(`.github/workflows/test.yml`)가 네 가지를 모두 돌린다. 뮤테이션은 시간이 오래 걸려서(전체 30~40분) **PR에서는 바뀐 파일만** 돌린다.
+- 대상은 `scripts/mutation-targets.js`가 고른다: PR에서 바뀐 파일 중 `stryker.config.json`의 `mutate`에 드는 것 + `mutate`에 새로 넣은 항목의 파일.
+- 전체를 돌리는 경우: 의존성(`package.json`·잠금 파일)이나 `mutate` 밖의 뮤테이션 설정이 바뀐 PR, 단위 테스트 파일을 지운 PR, 매주 월요일 새벽 정기 실행, Actions 화면의 수동 실행.
+- 바뀐 파일 중 대상이 없으면(문서·화면만 바뀐 PR) 뮤테이션은 건너뛴다.
+- 놓치는 경우: 소스는 그대로인데 테스트만 약해진 PR은 PR에서 못 잡고 매주 전체 실행에서 잡힌다.
 
 - 실제 Supabase가 필요한 저장소 코드(`createSupabaseStore`)는 뮤테이션 대상에서 뺀다. 메모리 저장소가 같은 동작을 하도록 맞추고 실서버에서 확인한다.
 - 바꿔도 결과가 같아서 어떤 테스트로도 구분할 수 없는 뮤턴트(로그 문구 등)는 `// Stryker disable next-line …: 이유`로 이유를 남겨 뺀다.

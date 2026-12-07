@@ -60,7 +60,7 @@
    - 구조와 게임 추가 방법은 `docs/minigame_structure.md` 참고
 4. **로컬 테스트**: `SUPABASE_SECRET_KEY` 없이 `npm start` 하면 메모리 저장소로 동작합니다. (`GAME_STORE=memory`로 강제 가능)
 5. 12시간 넘게 갱신이 없는 방은 새 방을 만들 때 자동 정리됩니다.
-6. **테스트**: `npm test`(단위), `npm run test:sql`(스키마), `npm run test:e2e`(화면), `npm run test:mutation`(뮤테이션, 95% 기준). PR마다 GitHub Actions가 모두 실행합니다.
+6. **테스트**: `npm test`(단위), `npm run test:sql`(스키마), `npm run test:e2e`(화면), `npm run test:mutation`(뮤테이션, 95% 기준). PR마다 GitHub Actions가 모두 실행합니다. 뮤테이션은 PR에서는 바뀐 파일만, 매주 월요일 새벽과 수동 실행에서는 전체를 돌립니다 (`docs/minigame_structure.md`의 "테스트").
 
 ---
 

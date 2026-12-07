@@ -1,9 +1,12 @@
 name: Tests
 
 # PR마다 미니게임 테스트를 돌린다. (배포는 deploy.yml — main에 push될 때)
+# 뮤테이션은 PR에서는 바뀐 파일만(scripts/mutation-targets.js), 매주·수동 실행에서는 전체를 돌린다.
 on:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 18 * * 0' # 매주 월요일 03:17 (한국 시간) — 뮤테이션 전체
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -33,15 +36,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # PR의 기준 브랜치와 비교하려고 기록을 모두 받는다
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+      # PR: 바뀐 파일 중 뮤테이션 대상만 (의존성·뮤테이션 설정이 바뀌었거나 단위 테스트를 지웠으면 전체)
+      # 매주·수동 실행: 전체
+      - name: 뮤테이션 대상 고르기
+        id: targets
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            node scripts/mutation-targets.js "origin/$BASE_REF" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=all" >> "$GITHUB_OUTPUT"
+          fi
       - run: npm ci
+        if: steps.targets.outputs.mode != 'none'
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - name: 뮤테이션 테스트 (95% 미만이면 실패)
-        run: npm run test:mutation
+        if: steps.targets.outputs.mode != 'none'
+        env:
+          MODE: ${{ steps.targets.outputs.mode }}
+          MUTATE: ${{ steps.targets.outputs.mutate }}
+        run: |
+          if [ "$MODE" = "all" ]; then
+            npm run test:mutation
+          else
+            npx stryker run --mutate "$MUTATE"
+          fi
       - name: 보고서 올리기
         if: always()
         uses: actions/upload-artifact@v4
