@@ -30,6 +30,12 @@ test('글로브: ** 는 폴더 0개 이상, * 는 한 폴더 안, 점 같은 글
   const tail = T.globToRegExp('docs/**');
   assert.equal(tail.test('docs/a/b.md'), true, '끝의 ** 는 모든 하위 파일');
   assert.equal(T.globToRegExp('a+b(c)').test('a+b(c)'), true, '정규식 기호는 글자 그대로');
+  const mid = T.globToRegExp('a/*x/c.js');
+  assert.equal(mid.test('a/yx/c.js'), true);
+  assert.equal(mid.test('a/c.js'), false, '* 다음이 /가 아니면 폴더 0개가 아니다');
+  const inner = T.globToRegExp('x**y');
+  assert.equal(inner.test('x/1/y'), true);
+  assert.equal(inner.test('x/1/z'), false, '** 뒤 글자도 맞아야 한다');
 });
 
 test('항목 읽기: 제외(!)와 줄 범위', () => {
@@ -37,6 +43,7 @@ test('항목 읽기: 제외(!)와 줄 범위', () => {
   assert.deepEqual(T.parsePattern('!lib/x.js'), { negate: true, glob: 'lib/x.js', range: '' });
   assert.deepEqual(T.parsePattern('scripts/sync-stores.js:217-226'), { negate: false, glob: 'scripts/sync-stores.js', range: ':217-226' });
   assert.deepEqual(T.parsePattern('a:b.js'), { negate: false, glob: 'a:b.js', range: '' }, '숫자 범위가 아니면 파일 이름');
+  assert.deepEqual(T.parsePattern('a.js:1-5x'), { negate: false, glob: 'a.js:1-5x', range: '' }, '범위는 끝에 있어야 한다');
 });
 
 test('대상 고르기: 목록 순서대로, 뒤의 제외가 앞에서 고른 것을 뺀다, 줄 범위는 그대로, 같은 파일은 한 번', () => {
@@ -96,9 +103,9 @@ test('판단: mutate에 새로 넣은 항목의 파일은 이번에 안 바뀌�
   const r = T.decide(base({
     config,
     changed: ['stryker.config.json', 'lib/game/round.js'],
-    allFiles: ['public/store-requests.js', 'lib/game/games/auction/items.js', 'lib/game/round.js', 'lib/pet-response.js']
+    allFiles: ['public/store-requests.js', 'lib/game/games/auction/items.js', 'lib/game/round.js', 'lib/pet-response.js', 'api/game.js']
   }));
-  assert.deepEqual(r, { mode: 'some', mutate: 'lib/game/round.js,public/store-requests.js', reason: '2개 파일' });
+  assert.deepEqual(r, { mode: 'some', mutate: 'lib/game/round.js,public/store-requests.js', reason: '2개 파일' }, '이미 있던 항목의 안 바뀐 파일(api/game.js)은 아님');
   const ranged = T.decide(base({
     config: { ...CONFIG, mutate: ['scripts/a.js:1-5'] },
     baseConfig: { ...CONFIG, mutate: [] },

@@ -42,7 +42,7 @@ function globToRegExp(glob) {
 function parsePattern(pattern) {
   const negate = pattern.startsWith('!');
   const body = negate ? pattern.slice(1) : pattern;
-  const m = /^(.*):(\d+-\d+)$/.exec(body);
+  const m = /(.*):(\d+-\d+)$/.exec(body); // (.*)가 앞에서부터 잡으므로 ^는 없어도 같다
   return { negate, glob: m ? m[1] : body, range: m ? ':' + m[2] : '' };
 }
 
@@ -87,7 +87,8 @@ function decide({ config, baseConfig, changed, deleted, allFiles }) {
   const removedTest = deleted.find((f) => f.startsWith('test/unit/'));
   if (removedTest) return { mode: 'all', reason: '단위 테스트 삭제: ' + removedTest };
 
-  const added = config.mutate.filter((p) => !p.startsWith('!') && !baseConfig.mutate.includes(p));
+  // 새로 넣은 항목 (새로 넣은 제외 항목('!')은 아래에서 어떤 파일도 고르지 않는다)
+  const added = config.mutate.filter((p) => !baseConfig.mutate.includes(p));
   const firstTime = selectTargets(added, allFiles).map((t) => parsePattern(t).glob);
   const targets = selectTargets(config.mutate, changed.concat(firstTime));
   if (targets.length === 0) return { mode: 'none', reason: '바뀐 파일 중 뮤테이션 대상 없음' };
