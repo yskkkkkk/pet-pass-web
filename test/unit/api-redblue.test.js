@@ -82,7 +82,7 @@ test('대기실 상태: 모두 0점·1위, 결과 없음', async () => {
   assert.equal(p.playerCount, 4);
 });
 
-test('시작: 진행자만, 3명 이상, 한 번만. 라운드 수는 시작할 때 고정', async () => {
+test('시작: 진행자만, 3명 이상, 한 번만. 게임 중에는 라운드 수를 못 바꾼다', async () => {
   const two = await newRoom(['가', '나'], { rounds: 7 });
   const few = await host(two, 'start');
   assert.equal(few.status, 409);
@@ -196,6 +196,19 @@ test('공개: 판정과 저장 사이에 다른 공개가 끼어들면 409, 점�
   assert.equal(r.body.error, '이미 결과가 공개됐어요.');
 });
 
+test('공개: 마감 중으로 잠그기 직전에 다른 공개가 먼저 끝나면 409', async (t) => {
+  const room = await started(['가', '나', '다']);
+  const original = store.updateRoom;
+  store.updateRoom = async (c, patch, where) => {
+    if (patch.status === 'closing') await original(c, { status: 'revealed' });
+    return original(c, patch, where);
+  };
+  t.after(() => { store.updateRoom = original; });
+  const r = await host(room, 'reveal');
+  assert.equal(r.status, 409);
+  assert.equal(r.body.error, '이미 결과가 공개됐어요.');
+});
+
 test('공개 시각: 서버 시계 기준으로 몇 ms 지났는지, 시계가 거꾸로 가도 0', async (t) => {
   const room = await started(['가', '나', '다']);
   const now = Date.now();
@@ -248,6 +261,9 @@ test('끝까지: 마지막 라운드를 공개하면 종료, 최종 순위와 �
   }
   const h = (await hostState(room)).body;
   assert.equal(h.room.status, 'finished');
+  assert.equal(h.result.round, 5, '끝난 뒤에도 마지막 라운드 결과를 보여준다');
+  assert.equal(h.result.outcome, 'success');
+  assert.equal(h.result.picks[0].nickname, '가');
   assert.equal((await host(room, 'next')).status, 409, '끝난 뒤에는 다음이 없다');
   // 가: 3+0+1+3+3=10, 나: 3+1+1+1+3=9, 다: 1+1+0+3+3=8
   assert.deepEqual(h.ranking.map((r) => [r.nickname, r.score, r.rank]), [['가', 10, 1], ['나', 9, 2], ['다', 8, 3]]);

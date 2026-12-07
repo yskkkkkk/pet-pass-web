@@ -134,11 +134,16 @@ test('내 결과: 파랑 성공·파랑 실패(1표 차·크게)·범인·빨강
   assert.deepEqual(Show.myVerdict(result('bbr'), 'p2'), { text: '+1', tone: 'ink', desc: '파랑은 성공했는데… 확실한 1점.' });
   assert.deepEqual(Show.myVerdict(result('brrrr'), 'p1'), { text: '+1', tone: 'ink', desc: '확실한 1점 챙겼어요.' });
   assert.deepEqual(Show.myVerdict(result('bb-'), 'p2'), { text: '0점', tone: 'ink', desc: '아무것도 안 눌렀어요.' });
+  assert.deepEqual(Show.myVerdict(result('bb--'), 'p3'), { text: '0점', tone: 'ink', desc: '아무것도 안 눌렀어요.' }, '1표 차 붕괴여도 안 누른 사람은 범인이 아니다');
   assert.deepEqual(Show.myVerdict(result('bbr'), 'nobody'), { text: '0점', tone: 'ink', desc: '아무것도 안 눌렀어요.' }, '늦게 들어와 결과에 없음');
 });
 
 test('시상식 문구와 놀리는 한마디', () => {
   assert.equal(Show.awardDesc({ desc: '파랑을 믿었다가 0점 {value}번', value: 4 }), '파랑을 믿었다가 0점 4번');
+  assert.equal(Show.TEASES.length, 6);
+  assert.equal(new Set(Show.TEASES).size, Show.TEASES.length, '문구가 겹치지 않는다');
+  assert.ok(Show.TEASES.every((t) => t.length >= 6), '빈 문구 없음');
+  assert.equal(Show.tease(0), '표정 관리!');
   assert.equal(Show.tease(0), Show.TEASES[0]);
   assert.equal(Show.tease(7), Show.TEASES[1]);
   assert.equal(Show.tease(3), Show.tease(3 + Show.TEASES.length));
